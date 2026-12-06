@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
@@ -134,5 +135,37 @@ class MotorClasificacionTest {
                 torneoA, List.of(eqA, eqB, eqC), partidos, ReglasTabla.porDefecto());
 
         assertTrue(res.desempatePendienteEnPrimero());
+    }
+    @Test
+    void extra_criteriosDeDesempateRepetidosRechazados() {
+        assertThrows(IllegalArgumentException.class, () -> new ReglasTabla(
+                3, 1, 0,
+                List.of(CriterioDesempate.DIFERENCIA_PUNTOS, CriterioDesempate.DIFERENCIA_PUNTOS)
+        ));
+    }
+
+    @Test
+    void extra_torneos5v5Y7v7SimultaneosAisladosEInvariantePuntos() {
+        UUID eqD = UUID.randomUUID();
+        List<PartidoLigaCerrado> partidos = List.of(
+                new PartidoLigaCerrado(torneoA, eqA, eqB, 14, 6, true, true),  // torneo 5v5
+                new PartidoLigaCerrado(torneoB, eqC, eqD, 21, 14, true, true)  // torneo 7v7
+        );
+
+        ResultadoClasificacion resA = motor.calcular(
+                torneoA, List.of(eqA, eqB), partidos, ReglasTabla.porDefecto());
+        ResultadoClasificacion resB = motor.calcular(
+                torneoB, List.of(eqC, eqD), partidos, ReglasTabla.porDefecto());
+
+        assertEquals(1, resA.filas().get(0).jugados());
+        assertEquals(14, resA.filas().get(0).puntosFavor());
+        assertEquals(6, resA.filas().get(1).puntosFavor());
+
+        int sumaPFA = resA.filas().stream().mapToInt(FilaTabla::puntosFavor).sum();
+        int sumaPCA = resA.filas().stream().mapToInt(FilaTabla::puntosContra).sum();
+        assertEquals(sumaPFA, sumaPCA);
+
+        assertEquals(21, resB.filas().get(0).puntosFavor());
+        assertEquals(14, resB.filas().get(1).puntosFavor());
     }
 }
