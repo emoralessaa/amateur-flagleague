@@ -1,12 +1,20 @@
 package com.flagleague.bootstrap;
 
-/**
- * Punto único de composición e inyección de dependencias de FlagLeague Manager.
- * Se instancia una sola vez al arrancar la aplicación.
- */
+import com.flagleague.domain.repository.*;
+import com.flagleague.infrastructure.memory.*;
+import com.flagleague.infrastructure.seed.DatosDemo;
+
 public class AppBootstrap {
 
     private boolean inicializado;
+    private TemporadaRepository temporadaRepository;
+    private CategoriaRepository categoriaRepository;
+    private EquipoRepository equipoRepository;
+    private JugadorRepository jugadorRepository;
+    private TorneoRepository torneoRepository;
+    private InscripcionRepository inscripcionRepository;
+    private PartidoRepository partidoRepository;
+    private DatosDemo datosDemo;
 
     public AppBootstrap() {
         inicializar();
@@ -16,15 +24,33 @@ public class AppBootstrap {
         if (inicializado) {
             return;
         }
-        // 1. Repositorios en memoria (Carlos)
-        // 2. Reglas y CalculadoraMarcador (Yan)
-        // 3. Servicios de aplicación (Paul)
-        // 4. ClasificacionService y estrategias FormatoCompetencia (Parra)
-        // 5. Carga única de DatosDemo (Carlos)
+        this.temporadaRepository = new TemporadaRepositoryMemoria();
+        this.categoriaRepository = new CategoriaRepositoryMemoria();
+        this.jugadorRepository = new JugadorRepositoryMemoria();
+        this.inscripcionRepository = new InscripcionRepositoryMemoria();
+        this.partidoRepository = new PartidoRepositoryMemoria();
+        this.equipoRepository = new EquipoRepositoryMemoria(
+                jugadorRepository, inscripcionRepository, partidoRepository
+        );
+        this.torneoRepository = new TorneoRepositoryMemoria(
+                inscripcionRepository, partidoRepository
+        );
+
+        this.datosDemo = new DatosDemo(
+                temporadaRepository, categoriaRepository, equipoRepository,
+                jugadorRepository, torneoRepository, inscripcionRepository, partidoRepository
+        );
+        this.datosDemo.cargar();
         inicializado = true;
     }
 
-    public boolean estaInicializado() {
-        return inicializado;
-    }
+    public boolean estaInicializado() { return inicializado; }
+    public TemporadaRepository getTemporadaRepository() { return temporadaRepository; }
+    public CategoriaRepository getCategoriaRepository() { return categoriaRepository; }
+    public EquipoRepository getEquipoRepository() { return equipoRepository; }
+    public JugadorRepository getJugadorRepository() { return jugadorRepository; }
+    public TorneoRepository getTorneoRepository() { return torneoRepository; }
+    public InscripcionRepository getInscripcionRepository() { return inscripcionRepository; }
+    public PartidoRepository getPartidoRepository() { return partidoRepository; }
+    public DatosDemo getDatosDemo() { return datosDemo; }
 }
