@@ -146,3 +146,62 @@ feature/alumno-5-competencias-integracion
 ```
 
 Cada cambio: actualizar rama → implementar → pruebas → push → Pull Request → revisión por otro alumno → merge. No modificar contratos públicos sin discusión y aprobación. Mantener PR pequeños. Registrar evidencia propia: qué clases creó/modificó, pruebas, capturas y problemas resueltos.
+
+## 10. Acuerdos del día 1
+
+1. **Modelo (Yan):** todas las entidades usan un `UUID id` que no cambia (`getId()`) y `equals/hashCode` por id. `CalculadoraMarcador` es interfaz y la implementa `CalculadoraMarcadorPorEventos`.
+2. **Anotaciones (Yan, Paul, Carlos):** se guardan en `AnotacionRepository` con `buscarPorPartido(UUID partidoId)`. Carlos hace `AnotacionRepositoryMemoria`. `registrarAnotacion` sigue regresando `Partido`; para ver las anotaciones (y el id del touchdown al convertir) se usa `PartidoService.listarAnotaciones(partidoId)` y para el marcador `PartidoService.obtenerMarcador(partidoId)`. El marcador no se guarda, siempre se calcula.
+3. **Desempate en la tabla (Yan, Emilio, Parra):** `ClasificacionService.calcular(torneoId)` regresa `List<FilaPosiciones>`; si hay empate total se ordena por nombre solo para mostrar. Se agrega un método tipo `tieneDesempatePendiente(UUID torneoId, int hastaPuesto)` para saber si hay desempate pendiente.
+4. **Fecha para la edad (Yan, Paul, Carlos):** se usa la fecha de inicio de la temporada del torneo (`Temporada.getInicio()`).
+5. **Guardar y borrar (Carlos, Paul):** `guardar` crea o actualiza según el id y no acepta `null`. Un equipo con inscripciones o partidos no se borra, solo se desactiva; los jugadores solo se desactivan.
+6. **JavaFX (Emilio, Parra):** `AppBootstrap` crea una sola vez los repositorios, la calculadora, los servicios y las estrategias, y da un `ControllerFactory` que `MainApp` usa en `FXMLLoader.setControllerFactory(...)` para pasarle los servicios a los controladores.
+
+### Métodos de servicios (Paul)
+
+```java
+// PartidoService(PartidoRepository, TorneoRepository, AnotacionRepository, CalculadoraMarcador)
+Partido iniciarPartido(UUID partidoId);
+Partido registrarAnotacion(UUID partidoId, UUID equipoId, TipoAnotacion tipo, UUID touchdownOrigenId);
+List<Anotacion> listarAnotaciones(UUID partidoId);
+Marcador obtenerMarcador(UUID partidoId);
+Partido finalizarPartido(UUID partidoId, UUID ganadorDesempateId, String motivoDesempate);
+
+// InscripcionService(InscripcionRepository, TorneoRepository, EquipoRepository,
+//                    JugadorRepository, CategoriaRepository, TemporadaRepository)
+Inscripcion inscribirEquipo(UUID torneoId, UUID equipoId);
+List<Inscripcion> listarInscripciones(UUID torneoId);
+
+// EquipoService(EquipoRepository, InscripcionRepository, PartidoRepository)
+Equipo crearEquipo(String nombre);
+boolean darDeBaja(UUID equipoId);
+
+// JugadorService(JugadorRepository, EquipoRepository)
+Jugador registrarJugador(UUID equipoId, String nombre, LocalDate nacimiento, Rama rama);
+Jugador desactivarJugador(UUID jugadorId);
+
+// TemporadaService(TemporadaRepository)
+Temporada crearTemporada(String nombre, LocalDate inicio, LocalDate fin);
+List<Temporada> listarTemporadas();
+
+// CategoriaService(CategoriaRepository)
+Categoria crearCategoria(String nombre, Rama rama, int edadMin, int edadMax);
+List<Categoria> listarCategorias();
+
+// TorneoService(TorneoRepository, TemporadaRepository, CategoriaRepository,
+//               InscripcionRepository, PartidoRepository, AnotacionRepository)
+Torneo crearTorneo(UUID temporadaId, UUID categoriaId, Modalidad modalidad,
+                   FormatoTorneo formato, ConfiguracionTorneo configuracion);
+Torneo iniciarTorneo(UUID torneoId);
+Torneo cambiarReglamento(UUID torneoId, ReglamentoAnotaciones reglamento);
+
+// CalendarioService(TorneoRepository, InscripcionRepository, PartidoRepository)
+List<Partido> generarCalendarioLiga(UUID torneoId);   // partidos sin fecha, se rechaza si ya existe
+Partido programarPartido(UUID torneoId, UUID localId, UUID visitanteId,
+                         LocalDateTime fechaHora, int jornada, Etapa etapa);
+Partido reprogramarPartido(UUID partidoId, LocalDateTime nuevaFechaHora);
+List<Partido> partidosDeEtapa(UUID torneoId, Etapa etapa);
+```
+
+Parra usa `generarCalendarioLiga` para la fase de liga y `programarPartido` para registrar los cruces de eliminatoria que él decide.
+
+Los errores se lanzan como `ReglaNegocioException` con un mensaje para mostrar en una alerta.
