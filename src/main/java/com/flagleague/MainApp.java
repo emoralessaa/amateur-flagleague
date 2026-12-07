@@ -18,9 +18,9 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        URL vista = MainApp.class.getResource("/fxml/dashboard.fxml");
+        URL vista = MainApp.class.getResource("/fxml/main.fxml");
         if (vista == null) {
-            throw new IllegalStateException("No se encontró /fxml/dashboard.fxml");
+            throw new IllegalStateException("No se encontró /fxml/main.fxml");
         }
 
         Parent raiz = FXMLLoader.load(vista);
