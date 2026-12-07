@@ -178,6 +178,30 @@ boolean darDeBaja(UUID equipoId);
 // JugadorService(JugadorRepository, EquipoRepository)
 Jugador registrarJugador(UUID equipoId, String nombre, LocalDate nacimiento, Rama rama);
 Jugador desactivarJugador(UUID jugadorId);
+
+// TemporadaService(TemporadaRepository)
+Temporada crearTemporada(String nombre, LocalDate inicio, LocalDate fin);
+List<Temporada> listarTemporadas();
+
+// CategoriaService(CategoriaRepository)
+Categoria crearCategoria(String nombre, Rama rama, int edadMin, int edadMax);
+List<Categoria> listarCategorias();
+
+// TorneoService(TorneoRepository, TemporadaRepository, CategoriaRepository,
+//               InscripcionRepository, PartidoRepository, AnotacionRepository)
+Torneo crearTorneo(UUID temporadaId, UUID categoriaId, Modalidad modalidad,
+                   FormatoTorneo formato, ConfiguracionTorneo configuracion);
+Torneo iniciarTorneo(UUID torneoId);
+Torneo cambiarReglamento(UUID torneoId, ReglamentoAnotaciones reglamento);
+
+// CalendarioService(TorneoRepository, InscripcionRepository, PartidoRepository)
+List<Partido> generarCalendarioLiga(UUID torneoId);   // partidos sin fecha, se rechaza si ya existe
+Partido programarPartido(UUID torneoId, UUID localId, UUID visitanteId,
+                         LocalDateTime fechaHora, int jornada, Etapa etapa);
+Partido reprogramarPartido(UUID partidoId, LocalDateTime nuevaFechaHora);
+List<Partido> partidosDeEtapa(UUID torneoId, Etapa etapa);
 ```
+
+Parra usa `generarCalendarioLiga` para la fase de liga y `programarPartido` para registrar los cruces de eliminatoria que él decide.
 
 Los errores se lanzan como `ReglaNegocioException` con un mensaje para mostrar en una alerta.
