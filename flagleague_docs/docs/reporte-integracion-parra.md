@@ -29,14 +29,14 @@
 
 | Escenario | Descripción | Estado actual |
 |---|---|---|
-| INT-01 | Dominio–servicio: TD de Paul → marcador de Yan → tabla de Parra | Pendiente de integración (`domain/` y `service/` vacíos en `main`) |
-| INT-02 | Repositorios compartidos entre dos servicios | Pendiente de integración (`infrastructure/` vacío en `main`) |
-| INT-03 | Liga de 4 equipos completa (6 partidos → campeón) | Pendiente de integración con `CalendarioService` y `PartidoService` |
-| INT-04 | Liga con playoffs (6 partidos → semis 1-4/2-3 → final) | Pendiente de integración con `CalendarioService` y `PartidoService` |
-| INT-05 | Eliminación 7 vs. 7 con desempate externo documentado | Pendiente de integración con `domain/` y `service/` |
-| INT-06 | Aislamiento entre torneo A y torneo B con servicios reales | Pendiente de integración con repositorios reales |
-| INT-07 | Reintentos de generación sin duplicados con servicios reales | Pendiente de integración con `CalendarioService` |
-| INT-08 | Arranque completo `AppBootstrap` + `DatosDemo` + JavaFX | Parcial (`AppBootstrapTest` base en verde; falta conectar `DatosDemo` y FXML) |
+| INT-01 | Dominio–servicio: TD de Paul → marcador de Yan → tabla de Parra | Aprobado (`IntegracionSistemaTest.int01`) |
+| INT-02 | Repositorios compartidos entre dos servicios | Aprobado (`IntegracionSistemaTest.int02`) |
+| INT-03 | Liga de 4 equipos completa (6 partidos → campeón) | Aprobado (`IntegracionSistemaTest.int03`) |
+| INT-04 | Liga con playoffs (6 partidos → semis 1-4/2-3 → final) | Aprobado (`IntegracionSistemaTest.int04`) |
+| INT-05 | Eliminación 7 vs. 7 con desempate externo documentado | Aprobado (`IntegracionSistemaTest.int05`) |
+| INT-06 | Aislamiento entre torneo A y torneo B con servicios reales | Aprobado (`IntegracionSistemaTest.int06`) |
+| INT-07 | Reintentos de generación sin duplicados con servicios reales | Aprobado (`IntegracionSistemaTest.int07`) |
+| INT-08 | Arranque completo `AppBootstrap` + `DatosDemo` + JavaFX | Parcial: composición `AppBootstrap` y `DatosDemo` aprobados (`int08` y `AppBootstrapTest`); falta conectar controladores JavaFX de Emilio en `MainApp` |
 
 ---
 
