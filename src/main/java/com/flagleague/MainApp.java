@@ -1,35 +1,37 @@
 package com.flagleague;
 
+import java.io.IOException;
+import java.net.URL;
+
+import com.flagleague.bootstrap.AppBootstrap;
+
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-import java.io.IOException;
-import java.net.URL;
-
-/**
- * Ventana temporal de comprobación de JavaFX/FXML.
- * Emilio sustituirá esta vista por su navegación y sus controladores.
- * Parra coordinará la inicialización compartida mediante AppBootstrap.
- */
 public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
+        AppBootstrap bootstrap = new AppBootstrap();
+
         URL vista = MainApp.class.getResource("/fxml/main.fxml");
         if (vista == null) {
             throw new IllegalStateException("No se encontró /fxml/main.fxml");
         }
 
-        Parent raiz = FXMLLoader.load(vista);
+        FXMLLoader loader = new FXMLLoader(vista);
+        loader.setControllerFactory(bootstrap.getControllerFactory());
+        Parent raiz = loader.load();
+
         Scene escena = new Scene(raiz, 900, 560);
         URL estilos = MainApp.class.getResource("/css/flagleague.css");
         if (estilos != null) {
             escena.getStylesheets().add(estilos.toExternalForm());
         }
-        stage.setTitle("FlagLeague Manager — Base JavaFX");
+        stage.setTitle("FlagLeague Manager");
         stage.setScene(escena);
         stage.show();
     }

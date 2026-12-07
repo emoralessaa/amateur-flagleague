@@ -1,5 +1,10 @@
 package com.flagleague.bootstrap;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
 import com.flagleague.application.competition.ClasificacionService;
 import com.flagleague.application.competition.ClasificacionServiceImpl;
 import com.flagleague.application.competition.FormatoCompetencia;
@@ -31,10 +36,8 @@ import com.flagleague.infrastructure.memory.RepositorioMemoriaBase;
 import com.flagleague.infrastructure.memory.TemporadaRepositoryMemoria;
 import com.flagleague.infrastructure.memory.TorneoRepositoryMemoria;
 import com.flagleague.infrastructure.seed.DatosDemo;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+
+import javafx.util.Callback;
 
 public class AppBootstrap {
 
@@ -142,6 +145,19 @@ public class AppBootstrap {
         }
         return estrategia;
     }
+
+    public Callback<Class<?>, Object> getControllerFactory() {
+    return tipo -> {
+        try {
+            // Cuando Emilio agregue constructores con dependencias en sus 6 controladores,
+            // aquí se inyectan los servicios y estrategias correspondientes.
+            return tipo.getDeclaredConstructor().newInstance();
+        } catch (Exception e) {
+            throw new IllegalStateException(
+                    "No se pudo instanciar el controlador: " + tipo.getName(), e);
+        }
+    };
+}
 
     public boolean estaInicializado() { return inicializado; }
     public TemporadaRepository getTemporadaRepository() { return temporadaRepository; }
