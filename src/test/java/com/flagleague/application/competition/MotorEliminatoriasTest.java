@@ -186,4 +186,46 @@ class MotorEliminatoriasTest {
         );
         assertEquals(Optional.of(e1), motor.obtenerCampeonEliminatorio(torneoId, finalCerrada));
     }
+    @Test
+    void extra_siembrasDuplicadasEnEliminacionRechazadas() {
+        List<SiembraEquipo> siembrasInvalidas = List.of(
+                new SiembraEquipo(e1, 1),
+                new SiembraEquipo(e2, 1),
+                new SiembraEquipo(e3, 3),
+                new SiembraEquipo(e4, 4)
+        );
+        assertThrows(IllegalArgumentException.class,
+                () -> motor.generarPrimeraRondaEliminacion(torneoId, siembrasInvalidas, List.of()));
+    }
+
+    @Test
+    void extra_playoffsSinCuartaPlazaRechazados() {
+        List<PartidoLigaCerrado> liga3Equipos = List.of(
+                new PartidoLigaCerrado(torneoId, e1, e2, 12, 6, true, true),
+                new PartidoLigaCerrado(torneoId, e1, e3, 14, 0, true, true),
+                new PartidoLigaCerrado(torneoId, e2, e3, 8, 6, true, true)
+        );
+        assertThrows(IllegalStateException.class, () -> motor.generarSemifinalesPlayoffs(
+                torneoId, List.of(e1, e2, e3), liga3Equipos, List.of(), ReglasTabla.porDefecto()));
+    }
+
+    @Test
+    void extra_ganadorDesempateAjenoAlPartidoNoPermiteAvanzar() {
+        List<PartidoEliminatorioEstado> semis = List.of(
+                new PartidoEliminatorioEstado(
+                        torneoId, e1, e4, EtapaEliminatoria.SEMIFINAL, true, 12, 12, e8, "Error de equipo"),
+                new PartidoEliminatorioEstado(
+                        torneoId, e2, e3, EtapaEliminatoria.SEMIFINAL, true, 14, 6, null, null)
+        );
+        assertThrows(IllegalStateException.class, () -> motor.generarSiguienteRonda(torneoId, semis));
+    }
+
+    @Test
+    void extra_finalProgramadaSinFinalizarNoEntregaCampeon() {
+        List<PartidoEliminatorioEstado> finalPendiente = List.of(
+                new PartidoEliminatorioEstado(
+                        torneoId, e1, e2, EtapaEliminatoria.FINAL, false, 18, 12, null, null)
+        );
+        assertTrue(motor.obtenerCampeonEliminatorio(torneoId, finalPendiente).isEmpty());
+    }
 }
